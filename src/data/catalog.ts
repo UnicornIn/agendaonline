@@ -99,9 +99,10 @@ export const adicionalesDe = (s: Servicio | undefined): Adicional[] => s?.adicio
  * —el Full, los de hombre, los de niño: lo dice `requiereCorte`— o agregado
  * suelto desde adicionales. Por eso recibe los extras y no solo el servicio.
  *
- * En una sede sin nadie anotado en `VITE_PROFESIONALES_MAQUINA` devuelve
- * false siempre: sin saber quién usa máquina no hay a quién filtrar, y la
- * pregunta sería un paso más que no decide nada.
+ * En una sede sin nadie marcado devuelve false siempre: sin saber quién usa
+ * máquina no hay a quién filtrar, y la pregunta sería un paso más que no
+ * decide nada. Quién está marcada sale de `GET /config`, o sea de la ficha en
+ * la agenda; ver `maquinaDeEstaSede`.
  */
 export const llevaCorte = (s: Servicio | undefined, extras: string[]): boolean =>
   maquinaDeEstaSede().length > 0 &&

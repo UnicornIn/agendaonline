@@ -154,6 +154,16 @@ export interface ConfigAgenda {
   /** A dónde manda el comprobante, solo dígitos con indicativo. De la sede. */
   whatsapp: string;
   promocion: Campana;
+  /**
+   * Los `profesionalId` que cortan con máquina EN ESTA SEDE. Vacío = acá no
+   * se pregunta.
+   *
+   * Opcional porque la web y la agenda se despliegan por separado: entre uno
+   * y otro despliegue hay unos minutos en los que el backend todavía no manda
+   * el campo. Ahí se cae a `VITE_PROFESIONALES_MAQUINA`, que es lo que había
+   * antes. Ver `maquinaDeEstaSede`.
+   */
+  profesionalesMaquina?: string[];
 }
 
 /** Precio y tiempo ya resueltos para un diagnóstico concreto */

@@ -1,4 +1,5 @@
 import { config } from "../config";
+import { configAgenda } from "./configAgenda";
 import type { Lang, SedePublica } from "../types";
 
 /* =========================================================
@@ -44,11 +45,30 @@ export function sedeActiva(): SedePublica {
 /**
  * Quiénes cortan con máquina EN ESTA SEDE. Vacío = acá no se pregunta.
  *
- * Cada sede tiene su propio plantel, así que la lista se lee por apodo. Una
- * sede sin nadie anotado no muestra la pregunta: ofrecer "con máquina" donde
- * no hay quien la use es hacer elegir para después decir que no hay nadie.
+ * Cada sede tiene su propio plantel. Una sede sin nadie anotado no muestra la
+ * pregunta: ofrecer "con máquina" donde no hay quien la use es hacer elegir
+ * para después decir que no hay nadie.
+ *
+ * Sale de `GET /config`, o sea de la ficha de cada profesional en la agenda.
+ * Hasta el 2026-12-02 era `VITE_PROFESIONALES_MAQUINA`, una variable de ESTA
+ * app indexada por apodo, y eso tenía dos problemas:
+ *
+ * 1. Cambiar quién usa máquina pedía recompilar y redesplegar la web. No
+ *    reiniciar un servidor: un build.
+ * 2. Estaba indexada por apodo, y el apodo se edita desde el admin desde que
+ *    las sedes viven en la base. Cambiárselo a una sede hacía que la lista
+ *    dejara de coincidir **en silencio**: la pregunta desaparecía sin que
+ *    nadie la hubiera tocado. El servidor indexa por `sede_id`, que no cambia.
+ *
+ * La variable queda como respaldo y SOLO para la ventana entre los dos
+ * despliegues, donde el backend viejo no manda el campo. Se distingue por
+ * `undefined` y no por lista vacía, que acá significa "esta sede no pregunta"
+ * y es una respuesta legítima: tratarlas igual haría que una sede sin
+ * maquinistas cayera a la variable y preguntara.
  */
 export function maquinaDeEstaSede(): string[] {
+  const delServidor = configAgenda().profesionalesMaquina;
+  if (delServidor !== undefined) return delServidor;
   return config.profesionalesMaquina[sedeActiva().slug] ?? [];
 }
 
