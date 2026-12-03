@@ -242,6 +242,7 @@ export const TEXTOS = {
   transferencia: ["Transferencia", "Bank transfer"],
   aNombreDe: ["A nombre de", "Account holder:"],
   ahorros: ["Cuenta de ahorros", "Savings account"],
+  corriente: ["Cuenta corriente", "Checking account"],
   llave: ["Llave Bre-B", "Bre-B key"],
   // Sin uso hoy: la sede todavía no tiene link de pago y su fila no se
   // muestra (`PAGOS.link` en null). Se quedan porque el link va a existir, y
