@@ -142,12 +142,25 @@ export default function DepositPage() {
   // `titular` se pinta porque son cuentas a nombre de una persona. La app del
   // banco le muestra ese nombre antes de confirmar: verlo acá primero es la
   // diferencia entre comprobar un dato y desconfiar de la transferencia.
+  //
+  // El tipo de cuenta también sale de la sede. Estaba escrito acá —"Cuenta de
+  // ahorros" para todas—, igual que el banco antes de que fuera por sede: una
+  // sede con cuenta corriente mostraba el tipo equivocado encima del número
+  // correcto, que es justo lo que hace dudar de una transferencia. Sin tipo no
+  // se promete ninguno, en vez de adivinar el más común.
+  const tipo =
+    cuentas.tipo_cuenta === "ahorros"
+      ? t("ahorros")
+      : cuentas.tipo_cuenta === "corriente"
+        ? t("corriente")
+        : null;
+
   const filas = (
     [
       [
         "cuenta",
         [t("transferencia"), cuentas.banco].filter(Boolean).join(" "),
-        `${t("ahorros")} · `,
+        tipo ? `${tipo} · ` : "",
         cuentas.titular ? `${t("aNombreDe")} ${cuentas.titular}` : null,
       ],
       ["llave", t("llave"), "", null],

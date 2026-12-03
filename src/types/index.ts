@@ -141,6 +141,19 @@ export interface PagosSede {
   cuenta: string | null;
   /** El banco de `cuenta`. Nullable: sin él la fila no promete ninguno. */
   banco: string | null;
+  /**
+   * "ahorros" o "corriente", o null.
+   *
+   * Lo decía esta pantalla a mano —"Cuenta de ahorros" para todas—, y es un
+   * dato de la sede como el banco. Null no miente: no promete ningún tipo.
+   *
+   * Opcional por la misma razón que `profesionalesMaquina`: la web y la
+   * agenda se despliegan por separado, así que hay unos minutos en los que el
+   * backend todavía no manda el campo. Ahí no se pinta ningún tipo, que es lo
+   * correcto: mejor callar que repetir "ahorros" para todas, que es
+   * exactamente el error que esto viene a arreglar.
+   */
+  tipo_cuenta?: string | null;
   /** A nombre de quién está la cuenta, para que la clienta lo compruebe. */
   titular: string | null;
   llave: string | null;
