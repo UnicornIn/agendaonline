@@ -185,7 +185,11 @@ export default function DepositPage() {
       {promo.aplica && promo.ahorro != null && (
         <div className="promo-aplicado">
           <span>
-            <b>{t("promoAplicado")} −{promo.porcentaje}%</b>{" "}
+            {/* El porcentaje solo cuando baja TODO el bloque. Con una campaña
+                que cubre unas familias y no otras, "−20%" al lado de un
+                ahorro que es el 20% de una parte deja a la clienta haciendo
+                una cuenta que no da. Ver `descuento().parcial`. */}
+            <b>{t("promoAplicado")}{promo.parcial ? "" : ` −${promo.porcentaje}%`}</b>{" "}
             <span className="tachado">{t("promoAntes", { "%s": total.precio })}</span>
           </span>
           <b>{t("promoAhorras", { "%s": money(promo.ahorro) })}</b>

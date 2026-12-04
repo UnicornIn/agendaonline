@@ -28,7 +28,10 @@ export default function BannerPromocion() {
   // mandarla y el banner desaparece solo. Ver `hayCampana`.
   if (!hayCampana()) return null;
 
-  const { titulo, detalle } = campana();
+  const { titulo, detalle, familias } = campana();
+  // En inglés el texto sale de i18n, y hay dos: una campaña limitada a unas
+  // familias no puede anunciarse como "all our services".
+  const detalleEn = familias?.length ? t("promoDetalleParcial") : t("promoDetalle");
 
   return (
     <div className="promo" role="status">
@@ -38,7 +41,7 @@ export default function BannerPromocion() {
             sola frase sin verbo: "Tienes un beneficio especial 20% de
             descuento en todos nuestros servicios." */}
         <b>{lang === "es" ? titulo : t("promoTitulo")}</b>
-        <span>{lang === "es" ? detalle : t("promoDetalle")}</span>
+        <span>{lang === "es" ? detalle : detalleEn}</span>
       </div>
     </div>
   );

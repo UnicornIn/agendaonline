@@ -227,6 +227,10 @@ export const TEXTOS = {
     + "December gets no discount."],
   promoTitulo: ["", "You have a special benefit"],
   promoDetalle: ["", "20% off all our services."],
+  //: Cuando la campaña aplica solo a unas familias. El backend manda el
+  //: detalle en español con los nombres de los servicios; en inglés no hay
+  //: traducción de esos nombres, y prometer "all our services" seria mentir.
+  promoDetalleParcial: ["", "20% off selected services. Ask us which ones."],
   promoAplicado: ["Beneficio aplicado", "Benefit applied"],
   promoAhorras: ["Ahorras %s", "You save %s"],
   promoAntes: ["Antes %s", "Was %s"],
