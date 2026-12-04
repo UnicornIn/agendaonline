@@ -108,6 +108,10 @@ export function construirCatalogo(servicios: ServicioApi[]): Servicio[] {
     const f = filas[0];
     return {
       n: NOMBRE_ADICIONAL[familia] ?? f.nombre,
+      // La familia viaja con el adicional porque es la llave con la que la
+      // campaña decide si lo cubre. El nombre que se muestra no sirve: es
+      // texto de `NOMBRE_ADICIONAL` y cambia cuando alguien lo reescribe.
+      familia,
       p: money(f.precio),
       t: f.duracionMinutos > 0 ? `+${f.duracionMinutos} min` : "No agrega tiempo",
       servicioId: f.servicioId,

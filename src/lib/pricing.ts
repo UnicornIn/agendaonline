@@ -1,5 +1,5 @@
 import { adicionalesDe, buscarServicio } from "../data/catalog";
-import { abono, campana, cubreLaFecha } from "../data/configAgenda";
+import { abono, campana, campanaCubre, cubreLaFecha } from "../data/configAgenda";
 import type { Densidad, Plasticidad, Reserva, Resuelto, Servicio, Total } from "../types";
 
 /* =========================================================
@@ -192,17 +192,72 @@ export function descuento(reserva: ParaCobrarConFecha): {
   total: number | null;
   /** Lo que se ahorra, para poder decirlo. */
   ahorro: number | null;
+  /**
+   * Si el descuento alcanza a una parte del bloque y no a todo.
+   *
+   * Lo usa la pantalla del abono para no anunciar "−20%": el bloque completo
+   * no baja un 20% cuando la mitad se cobra entera, y poner el número al lado
+   * del ahorro deja a la clienta haciendo una cuenta que no da.
+   */
+  parcial: boolean;
 } {
   const { porcentaje } = campana();
   const t = calcularTotal(reserva);
-  const aplica = Boolean(reserva.promocion) && cubreLaFecha(reserva.fecha);
-  if (!aplica || t.n == null) {
-    return { aplica, porcentaje, total: t.n, ahorro: null };
+  const invitada = Boolean(reserva.promocion) && cubreLaFecha(reserva.fecha);
+  if (!invitada || t.n == null) {
+    return { aplica: invitada, porcentaje, total: t.n, ahorro: null, parcial: false };
   }
+
+  // Sobre qué se calcula: las líneas que la campaña cubre, no el bloque. Con
+  // una campaña sin lista son la misma cosa y esto da lo de siempre.
+  const cubierto = subtotalConCampana(reserva);
+
+  // Invitada, en la ventana, y ni un servicio de la campaña: pasa de verdad
+  // —la invitada que viene por las uñas— y el descuento es cero. Decir
+  // "beneficio aplicado, ahorras $0" es peor que no decir nada, así que acá
+  // `aplica` es falso y las pantallas muestran el precio normal. El backend
+  // llega a lo mismo: `repartir` devuelve vacío y la cita no queda marcada.
+  if (cubierto <= 0) {
+    return { aplica: false, porcentaje, total: t.n, ahorro: null, parcial: false };
+  }
+
   // El mismo redondeo que `promocion.con_descuento` del backend, para que la
   // cifra de la pantalla y la de la cita sean la misma.
-  const ahorro = Math.round((t.n * porcentaje) / 100);
-  return { aplica, porcentaje, total: t.n - ahorro, ahorro };
+  const ahorro = Math.round((cubierto * porcentaje) / 100);
+  return {
+    aplica: true,
+    porcentaje,
+    total: t.n - ahorro,
+    ahorro,
+    parcial: cubierto < t.n,
+  };
+}
+
+/**
+ * Lo que de este bloque entra en la campaña, en pesos.
+ *
+ * Línea por línea y no sobre el total, porque una campaña puede cubrir unas
+ * familias y no otras: una cita de Full + uñas con la campaña de Suramericana
+ * rebaja el Full y cobra las uñas completas. Es la misma cuenta que hace
+ * `Campana.repartir` en el backend, y la llave es la misma —la familia—, así
+ * que lo que la pantalla tacha es lo que la caja cobra.
+ *
+ * Devuelve 0 cuando no hay nada cubierto, y el total del bloque cuando la
+ * campaña no tiene lista. Solo se llama con precios exactos: quien llama ya
+ * comprobó que el bloque no es un rango.
+ */
+function subtotalConCampana(reserva: ParaCobrar): number {
+  const s = buscarServicio(reserva.svc);
+  const base = resolver(s, reserva.dens, reserva.plast);
+
+  let n = campanaCubre(s?.familia) ? base.n ?? 0 : 0;
+
+  for (const nombre of reserva.extras) {
+    const a = adicionalesDe(s).find((x) => x.n === nombre);
+    if (!a || !campanaCubre(a.familia)) continue;
+    n += aNumero(a.p) ?? 0;
+  }
+  return n;
 }
 
 /** El total que de verdad se va a cobrar: con descuento si le toca. */

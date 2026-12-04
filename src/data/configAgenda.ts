@@ -52,7 +52,8 @@ export function abono(categorias: ReadonlyArray<string | null | undefined> = [])
 
 /** Una campaña que no existe: ninguna fecha entra y nadie ve nada. */
 const SIN_CAMPANA: Campana = {
-  campana: "", porcentaje: 0, desde: "", hasta: "", titulo: "", detalle: "", aviso: "",
+  campana: "", porcentaje: 0, desde: "", hasta: "", familias: [],
+  titulo: "", detalle: "", aviso: "",
 };
 
 /**
@@ -87,6 +88,29 @@ export const campana = (): Campana => configAgenda().promocion ?? SIN_CAMPANA;
  * se acabe.
  */
 export const hayCampana = (): boolean => campana().porcentaje > 0;
+
+/**
+ * Si la campaña cubre un servicio de ESA familia.
+ *
+ * Una campaña puede aplicar solo a unas familias —la de Suramericana de
+ * diciembre de 2026 es el Full y los de color— y entonces el resto de la cita
+ * se cobra a precio de lista. La lista la manda el backend en `GET /config`,
+ * que es el mismo sitio de donde salen el porcentaje y las fechas: tener la
+ * lista escrita acá sería garantizar que algún día la pantalla tache un
+ * servicio que la caja va a cobrar completo.
+ *
+ * Lista vacía —o ausente, que es la ventana entre los dos despliegues—
+ * significa "a todo", que es lo que hacían las campañas antes de que el campo
+ * existiera.
+ *
+ * Esto PINTA; no decide. Lo que se cobra lo reparte `Campana.repartir` en el
+ * backend con esta misma lista.
+ */
+export const campanaCubre = (familia?: string | null): boolean => {
+  const { familias } = campana();
+  if (!familias?.length) return true;
+  return familias.includes(String(familia ?? "").trim().toUpperCase());
+};
 
 /**
  * Si una cita de ESE día entra en la ventana de la campaña.

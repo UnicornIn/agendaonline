@@ -41,6 +41,9 @@ export interface FilaMatriz {
 
 export interface Adicional {
   n: string;
+  /** La familia del catálogo de la agenda, p. ej. `ASESORIA DE COLOR`. Es con
+   *  lo que se sabe si la campaña cubre este adicional: ver `campanaCubre`. */
+  familia?: string;
   p?: string;
   /** "+30 min", "No agrega tiempo" */
   t?: string;
@@ -107,6 +110,17 @@ export interface Campana {
   /** YYYY-MM-DD, los dos inclusive */
   desde: string;
   hasta: string;
+  /**
+   * Las familias a las que aplica el descuento. VACÍA quiere decir "a todas".
+   *
+   * Es la misma llave con la que `construirCatalogo` arma el menú, y no una
+   * lista de `servicio_id`: el id cambia por densidad, plasticidad y sede.
+   *
+   * Vacía y ausente caen al mismo lado —descuento a todo— porque "ausente" es
+   * la ventana entre el despliegue de la agenda y el de la web, y en esa
+   * ventana lo que corría era una campaña que aplicaba a todo.
+   */
+  familias?: string[];
   titulo: string;
   detalle: string;
   aviso: string;
