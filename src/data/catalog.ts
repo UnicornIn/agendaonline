@@ -1,10 +1,11 @@
-import type { Adicional, Densidad, Servicio } from "../types";
+import type { Adicional, Densidad, Modo, Servicio } from "../types";
 import { maquinaDeEstaSede } from "./sede";
 import {
   ADICIONAL_CORTE,
   ETIQUETA_GRUPO as ETIQUETA,
   NOTA_GRUPO as NOTA,
   ORDEN_GRUPOS as ORDEN,
+  SOLO_PARA_QUIEN_YA_VINO,
 } from "./presentacion";
 
 /* =========================================================
@@ -72,6 +73,25 @@ export const buscarServicio = (id: string | null): Servicio | undefined =>
 
 export const serviciosDelGrupo = (grupo: string): Servicio[] =>
   CATALOGO.filter((s) => s.grupo === grupo).sort((a, b) => a.orden - b.orden);
+
+/**
+ * Si este servicio se le propone a quien está agendando ahora.
+ *
+ * Hoy solo depende de si es clienta o entró por "cita primera vez": hay
+ * servicios que sin un punto de comparación se escogen mal. Ver
+ * `SOLO_PARA_QUIEN_YA_VINO`.
+ *
+ * `modo` en `null` —todavía no eligió por dónde entrar— se trata como
+ * clienta: es el menú completo, que es lo que había antes de esta regla, y
+ * la dirección segura cuando no se sabe. Quien entre por primera vez va a
+ * pasar por `StartPage`, que lo deja en `"nueva"` antes de llegar al menú.
+ *
+ * Esto filtra lo que se OFRECE, no lo que existe: el servicio sigue en el
+ * catálogo, se puede agendar en el salón y lo ve cualquiera que ya haya
+ * venido. No es una regla de precio ni de permiso.
+ */
+export const seOfreceEnModo = (s: Servicio, modo: Modo | null): boolean =>
+  modo !== "nueva" || !SOLO_PARA_QUIEN_YA_VINO.has(s.familia ?? "");
 
 /** Las densidades que ese servicio ofrece. Solo las de su matriz: ofrecer una
  *  que no tiene fila daría un precio que no existe. */
