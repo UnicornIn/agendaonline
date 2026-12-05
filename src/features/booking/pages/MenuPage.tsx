@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
-  anclaGrupo, buscarServicio, ETIQUETA_GRUPO, NOTA_GRUPO, ORDEN_GRUPOS, serviciosDelGrupo,
+  anclaGrupo, buscarServicio, ETIQUETA_GRUPO, NOTA_GRUPO, ORDEN_GRUPOS,
+  seOfreceEnModo, serviciosDelGrupo,
 } from "../../../data/catalog";
 import { useApp } from "../../../context/AppContext";
 import { PATHS } from "../../../router/paths";
@@ -15,6 +16,10 @@ import {
  * Si ya sabemos el diagnóstico —porque la clienta entró con su historial— se
  * dice y no se vuelve a preguntar, con un escape por si el cabello cambió. Es
  * la diferencia entre dos toques y seis para quien ya vino.
+ *
+ * El menú tampoco es el mismo para las dos. Quien entra por "cita primera
+ * vez" no ve los servicios que sin un punto de comparación se escogen mal
+ * —el corte seco, hoy—: ver `seOfreceEnModo`.
  */
 export default function MenuPage() {
   const navigate = useNavigate();
@@ -87,7 +92,10 @@ export default function MenuPage() {
       )}
 
       {otrosGrupos.map((grupo) => {
-        const lista = serviciosDelGrupo(grupo);
+        // El filtro va ANTES del `if (!lista.length)`: si un grupo se queda
+        // sin servicios para quien entra por primera vez, se va entero y no
+        // deja el título colgado sobre una lista vacía.
+        const lista = serviciosDelGrupo(grupo).filter((s) => seOfreceEnModo(s, reserva.modo));
         if (!lista.length) return null;
         return (
           <div key={grupo} id={anclaGrupo(grupo)} style={{ scrollMarginTop: 72 }}>

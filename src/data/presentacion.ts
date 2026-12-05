@@ -54,6 +54,24 @@ export const ADICIONAL_CORTE = "Corte";
  */
 export const NO_SE_OFRECEN = new Set<string>(["OZONOTERAPIA"]);
 
+/**
+ * Familias que solo se le ofrecen a quien YA vino al salón.
+ *
+ * `SOLO CORTE` es corte seco: sin lavado, sin definición y sin secado. A
+ * quien ya conoce la casa eso le dice algo; a quien entra por "cita primera
+ * vez" le parece el servicio barato de la lista y lo escoge por eso. Llega
+ * esperando salir con el cabello hecho y sale con el cabello cortado y
+ * nada más, que es lo que la nota del servicio avisa y nadie lee.
+ *
+ * No se cobra distinto ni se esconde del catálogo: en la agenda sigue
+ * existiendo y quien ya es clienta lo sigue viendo en el menú. Lo único que
+ * cambia es que no se le propone a quien no tiene con qué compararlo.
+ *
+ * La llave es la FAMILIA, igual que todo lo demás de este archivo: el id
+ * cambia por densidad y plasticidad, y el nombre lo reescribe operación.
+ */
+export const SOLO_PARA_QUIEN_YA_VINO = new Set<string>(["SOLO CORTE"]);
+
 /** Cómo se muestra un adicional, cuando su nombre de agenda no se entiende. */
 export const NOMBRE_ADICIONAL: Record<string, string> = {
   "DETOX": "Detox",
