@@ -1,4 +1,4 @@
-import { campana, hayCampana } from "../../data/configAgenda";
+import { campana, esObsequio, hayCampana } from "../../data/configAgenda";
 import { useApp } from "../../context/AppContext";
 
 /**
@@ -17,6 +17,12 @@ import { useApp } from "../../context/AppContext";
  * acompañan la regla que él aplica al cobrar. En inglés se traducen acá
  * porque el backend solo los manda en español.
  *
+ * Este banner es lo ÚNICO que anuncia una campaña de obsequio. Un descuento
+ * se nota además en los precios tachados; un regalo no toca ninguna cifra, y
+ * si el banner no aparece la clienta no se entera de nada. Por eso
+ * `hayCampana` mira el nombre de la campaña y no el porcentaje, que en un
+ * obsequio es cero.
+ *
  * Vive DENTRO de la sección que scrollea, así que se va con el contenido al
  * bajar y vuelve al subir. Ver el comentario en `AppLayout`.
  */
@@ -29,9 +35,13 @@ export default function BannerPromocion() {
   if (!hayCampana()) return null;
 
   const { titulo, detalle, familias } = campana();
-  // En inglés el texto sale de i18n, y hay dos: una campaña limitada a unas
-  // familias no puede anunciarse como "all our services".
-  const detalleEn = familias?.length ? t("promoDetalleParcial") : t("promoDetalle");
+  // En inglés el texto sale de i18n, y hay cuatro: una campaña limitada a
+  // unas familias no puede anunciarse como "all our services", y un obsequio
+  // no puede anunciarse como un porcentaje.
+  const parcial = Boolean(familias?.length);
+  const detalleEn = esObsequio()
+    ? t(parcial ? "promoDetalleObsequioParcial" : "promoDetalleObsequio")
+    : t(parcial ? "promoDetalleParcial" : "promoDetalle");
 
   return (
     <div className="promo" role="status">

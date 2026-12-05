@@ -52,9 +52,12 @@ export function abono(categorias: ReadonlyArray<string | null | undefined> = [])
 
 /** Una campaña que no existe: ninguna fecha entra y nadie ve nada. */
 const SIN_CAMPANA: Campana = {
-  campana: "", porcentaje: 0, desde: "", hasta: "", familias: [],
+  campana: "", tipo: "", porcentaje: 0, desde: "", hasta: "", familias: [],
   titulo: "", detalle: "", aviso: "",
 };
+
+/** Lo que `tipo` dice cuando el beneficio es un regalo y no una rebaja. */
+const OBSEQUIO = "obsequio";
 
 /**
  * La campaña vigente: porcentaje, fechas y los textos.
@@ -73,6 +76,19 @@ const SIN_CAMPANA: Campana = {
 export const campana = (): Campana => configAgenda().promocion ?? SIN_CAMPANA;
 
 /**
+ * Si el beneficio de esta campaña es un regalo y no una rebaja.
+ *
+ * Lo decide el backend y la web no lo deduce: un obsequio y un descuento se
+ * ven igual en la pantalla del banner y distinto en la del precio, y de las
+ * dos pantallas la que importa es la del precio. Tacharle a la clienta el
+ * precio por un regalo es prometerle una plata que la caja le va a cobrar.
+ *
+ * Ausente se lee como descuento, que es lo que corría antes del campo. Ver
+ * `Campana.tipo`.
+ */
+export const esObsequio = (): boolean => campana().tipo === OBSEQUIO;
+
+/**
  * Si hay campaña viva EN ESTA SEDE, o sea algo que anunciar.
  *
  * Hace falta aparte de `reserva.promocion` porque los dos datos vienen de
@@ -86,8 +102,15 @@ export const campana = (): Campana => configAgenda().promocion ?? SIN_CAMPANA;
  * marco con la estrella y ni una palabra adentro. Pasa igual en los minutos
  * entre el despliegue de la agenda y el de la web, y el día que la campaña
  * se acabe.
+ *
+ * Se mira el NOMBRE y no el porcentaje. Hasta diciembre de 2026 esto decía
+ * `porcentaje > 0`, que era lo mismo mientras toda campaña rebajaba algo. Un
+ * obsequio lleva el porcentaje en cero por obligación —ver `Campana.tipo`—,
+ * así que con la regla vieja el banner del regalo no aparecía: la clienta
+ * recibía la invitación por WhatsApp y entraba a una web que no le decía
+ * nada. El nombre lo trae toda campaña viva y ninguna apagada.
  */
-export const hayCampana = (): boolean => campana().porcentaje > 0;
+export const hayCampana = (): boolean => Boolean(campana().campana);
 
 /**
  * Si la campaña cubre un servicio de ESA familia.

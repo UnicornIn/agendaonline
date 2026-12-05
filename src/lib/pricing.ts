@@ -1,5 +1,5 @@
 import { adicionalesDe, buscarServicio } from "../data/catalog";
-import { abono, campana, campanaCubre, cubreLaFecha } from "../data/configAgenda";
+import { abono, campana, campanaCubre, cubreLaFecha, esObsequio } from "../data/configAgenda";
 import type { Densidad, Plasticidad, Reserva, Resuelto, Servicio, Total } from "../types";
 
 /* =========================================================
@@ -174,12 +174,15 @@ export function abonoDe(reserva: ParaCobrar): number {
 }
 
 /**
- * El 20% de la campaña aplicado a este bloque, si corresponde.
+ * El descuento de la campaña aplicado a este bloque, si corresponde.
  *
  * Dos condiciones, las mismas que mira el backend al cobrar: que esté
  * invitada y que la CITA caiga en la ventana. Mientras no haya fecha elegida
  * `aplica` es falso y se muestra el precio normal — que es lo correcto, porque
  * todavía no se sabe si va a haber descuento.
+ *
+ * Una campaña de obsequio nunca aplica acá: el regalo se entrega en el salón
+ * y el precio no se mueve. Ver `esObsequio`.
  *
  * Esto PINTA; no decide. El precio que se cobra lo calcula el servidor en
  * `POST /cita` con las mismas dos condiciones. Si los dos no coincidieran, el
@@ -203,6 +206,15 @@ export function descuento(reserva: ParaCobrarConFecha): {
 } {
   const { porcentaje } = campana();
   const t = calcularTotal(reserva);
+
+  // Un obsequio no rebaja nada: se entrega en el salón y la clienta paga lo
+  // de lista. Sale por acá, antes de cualquier cuenta, para que ninguna
+  // pantalla tache un precio ni anuncie un ahorro que no existe. El banner
+  // no depende de esto y sigue apareciendo: ver `BannerPromocion`.
+  if (esObsequio()) {
+    return { aplica: false, porcentaje: 0, total: t.n, ahorro: null, parcial: false };
+  }
+
   const invitada = Boolean(reserva.promocion) && cubreLaFecha(reserva.fecha);
   if (!invitada || t.n == null) {
     return { aplica: invitada, porcentaje, total: t.n, ahorro: null, parcial: false };

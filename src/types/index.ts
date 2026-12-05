@@ -106,6 +106,21 @@ export interface Servicio {
  *  viven allá para que no queden dos versiones diciendo cosas distintas. */
 export interface Campana {
   campana: string;
+  /**
+   * Qué clase de beneficio es: `"descuento"` rebaja el precio, `"obsequio"`
+   * es un regalo que se entrega en el salón y no toca ninguna cifra.
+   *
+   * Opcional porque la web y la agenda se despliegan por separado: en los
+   * minutos entre un despliegue y el otro el campo no viene. Ausente se lee
+   * como `"descuento"`, que es lo que hacían todas las campañas antes de que
+   * el campo existiera.
+   *
+   * Que una web vieja lea un obsequio como descuento no le cuesta nada a
+   * nadie: el backend exige `porcentaje: 0` en los obsequios, así que la
+   * rebaja que esa web calcularía es de cero pesos. Ver `de_documento` en
+   * `promocion.py`.
+   */
+  tipo?: string;
   porcentaje: number;
   /** YYYY-MM-DD, los dos inclusive */
   desde: string;

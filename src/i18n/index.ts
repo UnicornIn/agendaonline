@@ -231,6 +231,14 @@ export const TEXTOS = {
   //: detalle en español con los nombres de los servicios; en inglés no hay
   //: traducción de esos nombres, y prometer "all our services" seria mentir.
   promoDetalleParcial: ["", "20% off selected services. Ask us which ones."],
+  //: Las dos de arriba son de una campaña que rebaja. Una de obsequio no
+  //: puede caer en ellas: diría un porcentaje que es cero. No se nombra el
+  //: regalo —eso lo escribe quien abre la campaña, en español— porque
+  //: inventarlo acá sería prometer algo que el salón no tiene.
+  promoDetalleObsequio: ["", "A gift is waiting for you at the salon."],
+  promoDetalleObsequioParcial: ["",
+    "A gift is waiting for you at the salon with your campaign service. "
+    + "Ask us which services qualify."],
   promoAplicado: ["Beneficio aplicado", "Benefit applied"],
   promoAhorras: ["Ahorras %s", "You save %s"],
   promoAntes: ["Antes %s", "Was %s"],
