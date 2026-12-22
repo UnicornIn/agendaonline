@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { listarSedes } from "../../api/sedes";
+import { buscarAgendaPrivada, listarSedes } from "../../api/sedes";
+import { PATHS } from "../../router/paths";
 import { ApiError } from "../../api/httpClient";
 import { config } from "../../config";
 import { fijarSede } from "../../data/sede";
@@ -46,13 +47,26 @@ const ES_HASH = config.router.mode === "hash";
  * estático contra servidor que reescribe— y leer el lugar equivocado dejaría
  * a uno de los dos sin encontrar nunca la sede.
  */
-function apodoDeLaUrl(): string {
+function segmentosDeLaUrl(): string[] {
   const crudo = ES_HASH
     ? globalThis.location.hash.replace(/^#/, "")
     : globalThis.location.pathname;
   const sinRaiz = !ES_HASH && RAIZ && crudo.startsWith(RAIZ) ? crudo.slice(RAIZ.length) : crudo;
-  return (sinRaiz.split("/").filter(Boolean)[0] ?? "").toLowerCase();
+  return sinRaiz.split("/").filter(Boolean).map((p) => p.toLowerCase());
 }
+
+/**
+ * Los primeros segmentos de las rutas del flujo: `entrar`, `fecha`, `abono`...
+ *
+ * Sirven para no confundir `/suramericana/fecha` con una agenda privada
+ * llamada "fecha". Sale de `PATHS` y no de una lista escrita acá para que
+ * renombrar una pantalla no deje esto desincronizado en silencio.
+ */
+const PASOS_DEL_FLUJO = new Set(
+  Object.values(PATHS)
+    .map((ruta) => ruta.split("/").filter(Boolean)[0])
+    .filter(Boolean)
+);
 
 /**
  * La ruta tal cual, sin el prefijo del sitio: `/entrar`, `/fecha`, "" para la
@@ -80,7 +94,10 @@ function urlDeSede(slug: string): string {
 
 type Estado =
   | { fase: "cargando" }
-  | { fase: "lista"; slug: string }
+  // `slug` es el apodo con el que se le habla al servidor; `ruta` es lo que
+  // va en la URL. Son distintos en una agenda privada: se le pide a `/delcy`
+  // y la clienta ve `/suramericana/delcy`.
+  | { fase: "lista"; slug: string; ruta: string }
   | { fase: "error"; mensaje: string };
 
 export default function Arranque() {
@@ -103,11 +120,33 @@ export default function Arranque() {
           return;
         }
 
-        const apodo = apodoDeLaUrl();
+        const [apodo, segundo] = segmentosDeLaUrl();
         const encontrada = sedes.find((s) => s.slug === apodo);
         if (encontrada) {
+          // `/suramericana/delcy`: puede ser una agenda privada de esa sede.
+          // Solo se pregunta cuando el segundo segmento no es un paso del
+          // flujo, así que un enlace normal no paga una llamada de más.
+          if (segundo && !PASOS_DEL_FLUJO.has(segundo)) {
+            return buscarAgendaPrivada(segundo).then((privada) => {
+              if (!vigente) return;
+              if (privada) {
+                fijarSede(privada);
+                setEstado({
+                  fase: "lista",
+                  slug: privada.slug,
+                  ruta: `${encontrada.slug}/${privada.slug}`,
+                });
+                return;
+              }
+              // No era una agenda privada. Es la sede de siempre, y el
+              // segmento se lo queda el router: si no es una ruta suya, cae
+              // en `*` y vuelve al inicio, como cualquier URL inventada.
+              fijarSede(encontrada);
+              setEstado({ fase: "lista", slug: encontrada.slug, ruta: encontrada.slug });
+            });
+          }
           fijarSede(encontrada);
-          setEstado({ fase: "lista", slug: encontrada.slug });
+          setEstado({ fase: "lista", slug: encontrada.slug, ruta: encontrada.slug });
           return;
         }
 
@@ -129,7 +168,7 @@ export default function Arranque() {
           urlDeSede(predeterminada.slug) + resto + globalThis.location.search
         );
         fijarSede(predeterminada);
-        setEstado({ fase: "lista", slug: predeterminada.slug });
+        setEstado({ fase: "lista", slug: predeterminada.slug, ruta: predeterminada.slug });
       })
       .catch((err: unknown) => {
         if (!vigente) return;
@@ -159,7 +198,12 @@ export default function Arranque() {
     );
   }
 
-  // El `key` por sede: si alguien llegara a cambiar de sede sin recargar, el
+  // El `key` por ruta: si alguien llegara a cambiar de sede sin recargar, el
   // router entero se desmonta en vez de quedarse con el basename viejo.
-  return <AppRouter key={estado.slug} basename={`${RAIZ}/${estado.slug}`} />;
+  //
+  // El basename sale de `ruta` y no de `slug` porque en una agenda privada no
+  // son el mismo: el servidor conoce `/delcy` y la clienta ve
+  // `/suramericana/delcy`. Con el slug, cada `navigate` la habría sacado de
+  // esa URL a `/delcy/fecha`, que no existe en el sitio.
+  return <AppRouter key={estado.ruta} basename={`${RAIZ}/${estado.ruta}`} />;
 }
