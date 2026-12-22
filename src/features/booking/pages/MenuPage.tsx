@@ -34,7 +34,18 @@ export default function MenuPage() {
     destino?.scrollIntoView({ block: "start" });
   }, [hash]);
 
-  const full = buscarServicio("full");
+  // El Full se busca por su GRUPO y no por un id escrito a mano. El id lo
+  // pone `PRESENTACION` y cambia con la familia: la agenda privada de
+  // `/suramericana/delcy` ofrece `FULL DELCY`, cuyo id es otro. Con el id
+  // quemado, ese menú salía VACÍO —la tarjeta no encontraba su servicio y el
+  // grupo está excluido de la lista de abajo—, y sin un error que lo dijera.
+  //
+  // El filtro de modo va acá también, no solo abajo: si algún día el Full no
+  // se le ofreciera a quien viene por primera vez, la tarjeta lo seguiría
+  // mostrando.
+  const full = serviciosDelGrupo("Servicio Full").filter((s) =>
+    seOfreceEnModo(s, reserva.modo)
+  )[0];
   const otrosGrupos = ORDEN_GRUPOS.filter((g) => g !== "Servicio Full");
   const etiqueta = (g: string) => ETIQUETA_GRUPO[lang][g] ?? g;
   const plastTxt = reserva.plast === "pa" ? t("soloSe").toLowerCase() : t("ayuda").toLowerCase();
