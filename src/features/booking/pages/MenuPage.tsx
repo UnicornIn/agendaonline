@@ -36,7 +36,7 @@ export default function MenuPage() {
 
   // El Full se busca por su GRUPO y no por un id escrito a mano. El id lo
   // pone `PRESENTACION` y cambia con la familia: la agenda privada de
-  // `/suramericana/delcy` ofrece `FULL DELCY`, cuyo id es otro. Con el id
+  // la agenda privada ofrece la familia `FULL`, cuyo id es otro. Con el id
   // quemado, ese menú salía VACÍO —la tarjeta no encontraba su servicio y el
   // grupo está excluido de la lista de abajo—, y sin un error que lo dijera.
   //

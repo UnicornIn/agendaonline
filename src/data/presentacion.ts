@@ -194,16 +194,20 @@ export const PRESENTACION: Record<string, Presentacion> = {
     nota: "*no aplica para afro ni plasticidades bajas.",
     adicionales: ["MASCARILLA COMBO", "OZONOTERAPIA COMBO", "ASESORIA DE COLOR", "DETOX"],
   },
-  // La familia de la agenda privada de Delcy, en `/suramericana/delcy`. No se
+  // La familia de una agenda privada, hoy la de `/suramericana/delcy`. No se
   // ve en la agenda normal: el servidor la reserva para esa puerta —y a la
   // inversa, por esa puerta no se ofrece ninguna otra—, así que acá no hace
   // falta esconderla. Sin esta entrada el menú privado saldría vacío:
   // `construirCatalogo` descarta la familia que no conoce.
   //
+  // El nombre no lleva el de nadie: es un servicio de la casa con otro
+  // precio, y mañana puede ser de otra estilista. Quién lo presta lo decide
+  // `solo_profesional` en la configuración de la sede, no el catálogo.
+  //
   // Sin `adicionales` a propósito: esa agenda ofrece una cosa.
-  "FULL DELCY": {
+  "FULL": {
     requiereCorte: true,
-    id: "full-delcy", grupo: "Servicio Full", orden: 10, nombre: "Servicio Full",
+    id: "full-privado", grupo: "Servicio Full", orden: 10, nombre: "Servicio Full",
     desc: "El servicio más completo de la casa: resuelve el cabello entero en una sola cita.",
     incluye: "Corte, lavado, Tratamiento HNH, evaluación y asesoría completa que se envía por correo, definición detallada, secado 100%",
     nota: "*no aplica para cabellos en transición.",
