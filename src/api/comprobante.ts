@@ -3,6 +3,7 @@ import { agendaApi, type Contacto } from "./agenda";
 import { http } from "./httpClient";
 import { bajoSede } from "../data/sede";
 import type { ContextoMeta } from "../lib/metaPixel";
+import type { SeleccionParaRastro } from "../lib/rastro";
 
 /* =========================================================
    El comprobante del abono
@@ -79,6 +80,10 @@ export interface DatosDeCita {
   servicioIds: string[];
   contacto: Contacto;
   notas?: string | null;
+  /** Solo para el rastro del backend: lo que la clienta tenía escogido en
+   *  pantalla. No decide nada, y el backend lo ignora si no lo conoce. Ver
+   *  `lib/rastro.ts`. */
+  seleccion?: SeleccionParaRastro;
   /**
    * Las cookies de Meta de este navegador, para que el backend pueda mandar la
    * misma cita por la Conversions API sin que llegue anónima. Opcional y hoy

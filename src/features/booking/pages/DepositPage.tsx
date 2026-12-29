@@ -10,6 +10,7 @@ import { abonoDe, calcularTotal, descuento, money, saldo } from "../../../lib/pr
 import ValorConDescuento from "../ValorConDescuento";
 import { MANDAR_CONTEXTO_META, obtenerContextoMeta, trackSchedule } from "../../../lib/metaPixel";
 import { Button, Label, Sub, Title } from "../../../components/ui";
+import { seleccionDeLaReserva } from "../../../lib/rastro";
 
 /**
  * El abono y el comprobante.
@@ -70,6 +71,9 @@ export default function DepositPage() {
       const cita = await comprobanteApi.confirmar(permiso.clave, {
         retencionId: reserva.retencionId!,
         servicioIds: total.servicioIds,
+        // Lo que tenía escogido en pantalla, solo para el rastro. Va junto a
+        // los ids a propósito: el valor está en poder comparar los dos.
+        seleccion: seleccionDeLaReserva(reserva),
         contacto: {
           nombre: reserva.nombre,
           // Sin el "+": así los guarda la agenda.

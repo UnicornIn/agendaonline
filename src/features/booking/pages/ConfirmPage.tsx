@@ -9,6 +9,7 @@ import { calcularTotal } from "../../../lib/pricing";
 import ValorConDescuento from "../ValorConDescuento";
 import { fechaISOBonita } from "../../../lib/dates";
 import { isEmail, isFullName } from "../../../lib/validation";
+import { seleccionDeLaReserva } from "../../../lib/rastro";
 import {
   Button, Callout, Field, PhoneField, Sticky, Sub, SummaryTable, Title,
 } from "../../../components/ui";
@@ -66,7 +67,8 @@ export default function ConfirmPage() {
         reserva.fecha,
         reserva.hora,
         total.servicioIds,
-        reserva.estilistaId
+        reserva.estilistaId,
+        seleccionDeLaReserva(reserva)
       );
       actualizar({
         ...datos,
