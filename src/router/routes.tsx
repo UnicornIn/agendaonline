@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Navigate, type RouteObject } from "react-router-dom";
 import { PATHS, type RouteHandle } from "./paths";
-import { RequireReserva } from "./guards";
+import { RequireReserva, RequireDiagnostico } from "./guards";
 import AppLayout from "../components/layout/AppLayout";
 import type { Reserva } from "../types";
 
@@ -23,6 +23,13 @@ const guarded = (requires: ReadonlyArray<keyof Reserva>, element: ReactNode) => 
   <RequireReserva requires={requires}>{element}</RequireReserva>
 );
 
+/** Lo mismo, más que el servicio escogido se resuelva a una fila agendable.
+ *  Desde el detalle en adelante ya se muestran precio y duración definitivos
+ *  y se aparta un cupo: ahí un diagnóstico a medias deja de ser un paso que
+ *  falta y pasa a ser una cita mal armada. Ver `RequireDiagnostico`. */
+const conDiagnostico = (requires: ReadonlyArray<keyof Reserva>, element: ReactNode) =>
+  guarded(requires, <RequireDiagnostico>{element}</RequireDiagnostico>);
+
 const step = (n: number): RouteHandle => ({ step: n });
 
 export const routes: RouteObject[] = [
@@ -35,12 +42,12 @@ export const routes: RouteObject[] = [
       { path: PATHS.menu, element: <MenuPage />, handle: step(2) },
       { path: PATHS.density, element: guarded(["svc"], <DensityPage />), handle: step(3) },
       { path: PATHS.plasticity, element: guarded(["svc", "dens"], <PlasticityPage />), handle: step(3.6) },
-      { path: PATHS.detail, element: guarded(["svc"], <DetailPage />), handle: step(4.2) },
-      { path: PATHS.extras, element: guarded(["svc"], <ExtrasPage />), handle: step(4.6) },
-      { path: PATHS.corte, element: guarded(["svc"], <CortePage />), handle: step(4.8) },
-      { path: PATHS.date, element: guarded(["svc"], <DatePage />), handle: step(5) },
-      { path: PATHS.confirm, element: guarded(["svc", "fecha", "hora"], <ConfirmPage />), handle: step(6) },
-      { path: PATHS.deposit, element: guarded(["svc", "fecha", "hora", "nombre"], <DepositPage />), handle: step(6.6) },
+      { path: PATHS.detail, element: conDiagnostico(["svc"], <DetailPage />), handle: step(4.2) },
+      { path: PATHS.extras, element: conDiagnostico(["svc"], <ExtrasPage />), handle: step(4.6) },
+      { path: PATHS.corte, element: conDiagnostico(["svc"], <CortePage />), handle: step(4.8) },
+      { path: PATHS.date, element: conDiagnostico(["svc"], <DatePage />), handle: step(5) },
+      { path: PATHS.confirm, element: conDiagnostico(["svc", "fecha", "hora"], <ConfirmPage />), handle: step(6) },
+      { path: PATHS.deposit, element: conDiagnostico(["svc", "fecha", "hora", "nombre"], <DepositPage />), handle: step(6.6) },
       { path: PATHS.done, element: guarded(["svc", "fecha", "hora", "nombre"], <DonePage />), handle: step(7) },
       { path: "*", element: <Navigate to={PATHS.start} replace /> },
     ],

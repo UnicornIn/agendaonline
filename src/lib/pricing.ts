@@ -124,6 +124,18 @@ export function calcularTotal(reserva: ParaCobrar): Total {
   // El principal va primero: es el que manda en la duración del bloque.
   const servicioIds = base.servicioId ? [base.servicioId] : [];
 
+  /**
+   * Hay servicio escogido pero la matriz no lo resolvió: falta el diagnóstico.
+   *
+   * Pasa cuando la clienta borra la densidad desde el menú —el enlace de
+   * "cambiar diagnóstico"— y sigue adelante sin volver a escoger. El
+   * principal se queda sin `servicioId` y, si no fuera por lo de abajo, la
+   * lista viajaría con PUROS adicionales: el 2026-12-28 se agendó así una
+   * nivelación de color sola, que es un recargo que no se vende suelto, y la
+   * clienta pagó el abono por algo que no era un servicio.
+   */
+  const sinResolver = s != null && base.servicioId == null;
+
   for (const nombre of reserva.extras) {
     const a = adicionalesDe(s).find((x) => x.n === nombre);
     if (!a) continue;
@@ -146,7 +158,11 @@ export function calcularTotal(reserva: ParaCobrar): Total {
     precio: n != null ? money(n) : base.precio || "—",
     tiempo: mins ? hhmm(mins) : "",
     labels,
-    servicioIds,
+    // Sin principal resuelto no se manda nada: un bloque de adicionales
+    // sueltos no es una cita. Los `labels` y el precio SÍ se devuelven, que
+    // es lo que la pantalla necesita para seguir mostrando lo elegido
+    // mientras `RequireDiagnostico` la manda a completar el diagnóstico.
+    servicioIds: sinResolver ? [] : servicioIds,
     servicioId: base.servicioId ?? null,
   };
 }
