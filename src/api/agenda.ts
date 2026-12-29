@@ -1,6 +1,7 @@
 import { http } from "./httpClient";
 import { bajoSede } from "../data/sede";
 import type { ConfigAgenda } from "../types";
+import type { SeleccionParaRastro } from "../lib/rastro";
 
 /* =========================================================
    El backend de la agenda
@@ -122,12 +123,21 @@ export const agendaApi = {
    * Si no se manda `profesionalId`, el servidor elige y responde a quién le
    * tocó.
    */
-  retener: (fecha: string, hora: string, servicioIds: string[], profesionalId?: string | null) =>
+  retener: (
+    fecha: string,
+    hora: string,
+    servicioIds: string[],
+    profesionalId?: string | null,
+    /** Solo para el rastro del backend: lo que la clienta tenía escogido en
+     *  pantalla. No decide nada. Ver `lib/rastro.ts`. */
+    seleccion?: SeleccionParaRastro
+  ) =>
     http.post<RetencionApi>(bajoSede("/retencion"), {
       fecha,
       hora,
       servicioIds,
       profesionalId: profesionalId ?? null,
+      seleccion,
     }),
 
   /** Suelta un cupo retenido. Se llama al volver atrás: dejarlo vencer solo
